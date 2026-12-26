@@ -16,3 +16,5 @@ footer{padding:8px 12px;font-size:14px}a{color:var(--gold)}
 summary{font-size:20px;color:var(--gold);cursor:pointer;padding:6px 0}textarea{width:100%}input{accent-color:var(--gold);vertical-align:middle}
 .log{max-height:40vh;overflow:auto;margin-bottom:8px}.log>div{padding:2px 14px;background:#24121a;margin:8px 0}pre{overflow:auto}
 @media(max-width:800px){body{overflow:auto}h1,.themes{position:static;margin:16px}h1{margin-top:90px;font-size:56px}.menu{position:static;width:auto;margin:30vh 12px 12px;max-height:none}header button{min-width:0}}
+.source{position:fixed;left:300px;right:420px;bottom:8px;margin:0;text-align:center;font-size:14px}.source button{padding:2px 8px}
+@media(max-width:1100px){.source{position:static;margin:16px}}
