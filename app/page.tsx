@@ -1,25 +1,36 @@
 "use client";
-import Field from "@/components/Field";
-import Charts from "@/components/Charts";
+import { useEffect, useState } from "react";
+import Scene from "@/components/Scene";
+import Calc from "@/components/Calc";
 import Chat from "@/components/Chat";
+import { UNITS } from "@/lib/notes";
+const THEMES = [["Crimson", "#7c2638", "#ffcf7a"], ["Amber", "#8a4a10", "#ffb347"], ["Violet", "#4b2a78", "#c9a6ff"]];
 const LINKEDIN = "", GITHUB = ""; // paste your profile URLs
-const chambers = [
-  ["Superposition", "A quantum state can combine several possibilities. Measuring it gives one result.", "Press measure and watch the two clouds snap together."],
-  ["Interference", "Amplitudes add and cancel. Particles sent one by one still build up bands.", "The stripes are places where detection is more and less likely."],
-  ["Entanglement", "Two particles can share a single state, so their results are correlated.", "It cannot be used to send a message."],
-  ["The atom", "Electrons occupy states with fixed energies, not planet-like paths.", "These rings are a symbol, not real trajectories."]];
-const history = [["1900", "Planck introduces energy quanta"], ["1905", "Einstein proposes light quanta"], ["1926", "Schrödinger publishes his wave equation"], ["1927", "Heisenberg states the uncertainty principle"], ["1964", "Bell shows how to test entanglement"], ["1994", "Shor finds a quantum factoring algorithm"]];
+const MENU: [string, string, string][] = [...Object.entries(UNITS).map(([n, u]) => [n, u.hint, u.key] as [string, string, string]), ["Calculators", "live graphs", "C"], ["Ask the tutor", "Gemini", "A"]];
 export default function Page() {
-  return <>
-    <Field />
-    <nav><img src="/logo.png" alt="Logo" width={44} height={40} /><a href="#ideas">Explore</a><a href="#history">History</a><a href="#lab">Lab</a><a href="#desk">Ask</a></nav>
-    <header className="hero"><h1>Quantum<br />field</h1><p>Four glass chambers, four strange ideas. Scroll to travel down.</p></header>
-    <div id="ideas">{chambers.map(([t, d, n]) => <section key={t} className="chamber">
-      <h2>{t}</h2><p>{d}</p><p className="note">{n}</p><button onClick={() => dispatchEvent(new Event("measure"))}>Measure</button></section>)}</div>
-    <div className="panel"><main>
-      <section id="history"><h2>How we got here</h2><ol>{history.map(([y, e]) => <li key={y}><b>{y}</b>{e}</li>)}</ol></section>
-      <Charts /><Chat />
-    </main>
-    <footer><p>3D visuals are artistic illustrations.</p><p>Project by Sahil Sakolkar {LINKEDIN && <a href={LINKEDIN}>LinkedIn</a>} {GITHUB && <a href={GITHUB}>GitHub</a>}</p></footer></div>
-  </>;
+  const [open, setOpen] = useState(""), [wave, setWave] = useState(false), [th, setTh] = useState(0);
+  const [, main, gold] = THEMES[th];
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen("");
+      if ((e.target as HTMLElement).closest("input,textarea") || e.ctrlKey || e.metaKey) return;
+      const m = MENU.find(x => x[2] === e.key.toUpperCase()); if (m) setOpen(m[0]);
+    };
+    addEventListener("keydown", key); return () => removeEventListener("keydown", key);
+  }, []);
+  return <div style={{ "--main": main, "--gold": gold } as React.CSSProperties}>
+    <Scene wave={wave} color={gold} />
+    <header>{["Particle", "Wave"].map((n, i) => <button key={n} className="px" aria-pressed={wave === !!i} onClick={() => setWave(!!i)}><small>{wave === !!i ? "Playing as" : "Switch to"}</small>{n}</button>)}</header>
+    <h1>Quantum</h1>
+    <div className="themes px">Theme: {THEMES[th][0]}<div>{THEMES.map((t, i) => <button key={t[0]} aria-label={t[0]} style={{ background: t[1] }} onClick={() => setTh(i)} />)}</div></div>
+    <nav className="menu px"><h2>Main menu</h2>
+      <p><img src="/logo.png" alt="" width={56} height={52} />Sahil Sakolkar<br /><small>BTech AIML, quantum physics notes</small></p>
+      {MENU.map(([n, h, k]) => <button key={n} onClick={() => setOpen(n)}><b>{n}</b><small>{h}</small><kbd>{k}</kbd></button>)}
+      <footer>Project by Sahil Sakolkar {LINKEDIN && <a href={LINKEDIN}>LinkedIn</a>} {GITHUB && <a href={GITHUB}>GitHub</a>}</footer>
+    </nav>
+    {open && open !== "Ask the tutor" && <div className="win px" role="dialog" aria-label={open}><h2>{open}<button onClick={() => setOpen("")}>Close (Esc)</button></h2>
+      <div>{UNITS[open]?.topics.map(([t, d]) => <details key={t}><summary>{t}</summary><p>{d}</p></details>)}
+        {open === "Calculators" && <Calc />}</div></div>}
+    <div className="win px" hidden={open !== "Ask the tutor"}><button onClick={() => setOpen("")}>Close (Esc)</button><Chat /></div>
+  </div>;
 }
