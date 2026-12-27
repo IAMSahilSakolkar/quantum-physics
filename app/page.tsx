@@ -5,7 +5,6 @@ import Calc from "@/components/Calc";
 import Demo from "@/components/Demo";
 import Chat from "@/components/Chat";
 import { UNITS } from "@/lib/notes";
-const LINKEDIN = "", GITHUB = ""; // paste your profile URLs
 const SOURCES = [["Electronic materials", "Prof. (Dr.) Meena Laad and Dr. Kuldeep Mishra. Slides 6–14, 23–25, 28–33, 40–42, 45."], ["Semiconductors", "Dr. Kuldeep Mishra. Slides 6–14, 34–40, 50, 54–63."], ["Light-semiconductor interaction", "Dr. Rupali Nagar. Slides 5, 17, 20–22, 30, 35–38."], ["Superconductivity", "Course slides. Slides 7–8, 16, 19–21, 27, 33, 36–39, 42–45."]];
 const MENU: [string, string, string][] = [...Object.entries(UNITS).map(([n, u]) => [n, "", String(Number(u.key) - 1)] as [string, string, string]), ["Calculators", "live graphs", "C"], ["Ask the tutor", "Gemini", "A"], ["Sources", "where it comes from", "S"]];
 export default function Page() {
@@ -32,7 +31,12 @@ export default function Page() {
     <section id="contact" className="stage end"><h2>Now you have seen it.<br />Go and try it yourself.</h2>
       <div className="links">{["Calculators", "Ask the tutor", "Sources"].map(n => <button className="pill" key={n} onClick={() => show(n)}>{n}</button>)}
         <button className="pill" onClick={() => navigator.clipboard.writeText(location.href)}>Copy URL</button></div>
-      <footer>Project by Sahil Sakolkar {LINKEDIN && <a href={LINKEDIN}>LinkedIn</a>} {GITHUB && <a href={GITHUB}>GitHub</a>}<br />3D visuals are illustrations.</footer></section>
+      <footer><strong>Project By Sahil Sakolkar</strong><br />First Year AIML Student and Web developer<br />
+        About Me: <a href="https://simpplysahil.vercel.app/" target="_blank" rel="noreferrer">simpplysahil.vercel.app</a><br />
+        Email: <a href="mailto:sahilsakolkar000@gmail.com">sahilsakolkar000@gmail.com</a><br />
+        Instagram: <a href="https://www.instagram.com/_simpplysahil/" target="_blank" rel="noreferrer">@_simpplysahil</a><br />
+        LinkedIn: <a href="https://www.linkedin.com/in/sahil-sakolkar-20am1508" target="_blank" rel="noreferrer">sahil-sakolkar-20am1508</a><br />
+        GitHub: <a href="https://github.com/IAMSahilSakolkar" target="_blank" rel="noreferrer">IAMSahilSakolkar</a></footer></section>
     <div className="mode">{["Particle", "Wave"].map((n, i) => <button key={n} className="pill" aria-pressed={wave === !!i} onClick={() => setWave(!!i)}>{n}</button>)}</div>
     {open && <button className="close pill" onClick={() => setOpen("")}>Close</button>}
     {open && open !== "Ask the tutor" && <div className="sheet" role="dialog" aria-label={open}><div>
