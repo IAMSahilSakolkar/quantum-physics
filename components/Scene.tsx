@@ -9,15 +9,24 @@ export default function Scene({ wave }: { wave: boolean }) {
   useEffect(() => {
     const renderer = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
     scene.environmentIntensity = .55;
     scene.fog = new THREE.Fog(0xb4b8c4, 14, 32);
     const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 6, 4); scene.add(sun);
-    const snow = new THREE.MeshStandardMaterial({ color: 0x9ea5b6, roughness: .95, flatShading: true });
-    const ice = new THREE.MeshPhysicalMaterial({ color: 0xdfe9ff, transparent: true, opacity: .34, roughness: .12, metalness: .25, clearcoat: 1, iridescence: .6, flatShading: true, depthWrite: false });
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.001; Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x4a5068, .7));
+    // generated grain used as surface bumps
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    const cx = cv.getContext("2d")!; cx.fillStyle = "#808080"; cx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5000; i++) { const v = Math.random() * 255 | 0, r = Math.random() * 4 + .5; cx.fillStyle = `rgba(${v},${v},${v},.35)`; cx.beginPath(); cx.arc(Math.random() * 256, Math.random() * 256, r, 0, 7); cx.fill(); }
+    const grain = new THREE.CanvasTexture(cv); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(3, 3);
+    const snow = new THREE.MeshStandardMaterial({ color: 0xbcc3d3, roughness: .9, bumpMap: grain, bumpScale: 2.5 });
+    const ice = new THREE.MeshPhysicalMaterial({ color: 0xe4efff, transmission: .96, thickness: 1.6, ior: 1.31, roughness: .14, roughnessMap: grain, bumpMap: grain, bumpScale: 1.5, clearcoat: 1, attenuationColor: new THREE.Color(0xa9c4ee), attenuationDistance: 4 });
     const line = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7 });
-    const add = (g: THREE.BufferGeometry, m: THREE.Material, p: THREE.Object3D, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, p: THREE.Object3D, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = m !== ice; p.add(o); return o; };
     const noise = (x: number, y: number, z: number) => Math.sin(x * 4.1 + y * 2.3) * Math.sin(y * 3.7 + z * 2.9) * Math.sin(z * 4.3 + x * 1.9);
     // snowfield and block dome
     const home = new THREE.Group(); scene.add(home);
@@ -41,7 +50,7 @@ export default function Scene({ wave }: { wave: boolean }) {
     const cores = [new THREE.TorusKnotGeometry(.55, .16, 80, 8, 2, 3), new THREE.BoxGeometry(1, 1, 1, 4, 4, 4), new THREE.IcosahedronGeometry(.75, 1), new THREE.TorusGeometry(.7, .25, 12, 28)];
     const blocks = cores.map((core, k) => {
       const g = new THREE.Group(); g.position.y = -(k + 1) * 12; scene.add(g);
-      const geo = new THREE.IcosahedronGeometry(1.75, 4), p = geo.attributes.position, v = new THREE.Vector3();
+      const geo = new THREE.IcosahedronGeometry(1.75, 24), p = geo.attributes.position, v = new THREE.Vector3();
       for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + noise(v.x + k, v.y, v.z) * .2 + noise(v.x * 4, v.y * 4, v.z * 4) * .03); p.setXYZ(i, v.x * .82, v.y * 1.2, v.z * .8); }
       geo.computeVertexNormals();
       const inner = add(core, new THREE.MeshStandardMaterial({ color: 0x59627a, metalness: .7, roughness: .25, wireframe: k === 1 }), g);

@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Jacquard+12&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap");
 :root{--main:#5b6582;--gold:#cfe0ff}
-*{box-sizing:border-box}body{margin:0;color:#fff;font:25px/1.25 "Jacquard 12",serif;background:linear-gradient(160deg,#cdd0da,#8a8f9f 50%,#b9bdc9) fixed;text-shadow:0 1px 4px #2a3042}
+*{box-sizing:border-box}body{margin:0;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;background:linear-gradient(160deg,#cdd0da,#8a8f9f 50%,#b9bdc9) fixed;text-shadow:0 1px 4px #2a3042}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(#fff9 1px,transparent 1.5px) 0 0/72px 72px;z-index:-1}
 .field{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.logo{position:fixed;top:24px;left:5vw;font-size:64px;text-shadow:0 0 18px #fff}
+.logo{position:fixed;top:24px;left:5vw;font-size:34px;font-weight:600;letter-spacing:.06em;text-shadow:0 0 18px #fff}
 .stage{height:100vh;height:100dvh;position:relative}
 .manifesto{position:absolute;right:5vw;top:40px;width:300px;text-align:right}.credit{position:absolute;left:5vw;top:110px}
 .call{position:absolute;border-bottom:1px solid #fff;padding-bottom:8px;min-width:240px}.call::after{content:"";position:absolute;width:90px;height:1px;background:#fff;bottom:-1px}
@@ -14,7 +14,7 @@ button,textarea{font:inherit;color:inherit;text-shadow:inherit;background:none;b
 .links{position:absolute;bottom:90px;width:100%;display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
 .mode{position:fixed;right:24px;bottom:20px;display:flex;gap:12px}
 .sheet{position:fixed;inset:0;z-index:2;overflow:auto;padding:100px 16px 80px;background:#171c29ee}.sheet>div{max-width:680px;margin:auto}
-.close{position:fixed;top:28px;right:5vw;z-index:3}.dim{color:#7d859b}a{color:#fff}h3{font-weight:400;font-size:40px;margin:16px 0 0}
-figure{margin:0}figure canvas{width:100%;image-rendering:pixelated;border:1px solid var(--main)}input{accent-color:var(--gold);vertical-align:middle}
+.close{position:fixed;top:28px;right:5vw;z-index:3}.dim{color:#7d859b}a{color:#fff}h3{font-weight:600;font-size:28px;margin:16px 0 0}
+figure{margin:0}figure canvas{width:100%;border-radius:12px;border:1px solid var(--main)}input{accent-color:var(--gold);vertical-align:middle}
 textarea{width:100%;border:1px solid var(--main)}.log{max-height:40vh;overflow:auto}.log>div{border-left:1px solid var(--main);padding-left:14px;margin:10px 0}pre{overflow:auto}
 @media(max-width:700px){.tl{left:5vw;top:14%}.br{right:5vw;bottom:18%}.call::after{display:none}.manifesto{left:5vw;right:auto;top:170px;text-align:left}}
