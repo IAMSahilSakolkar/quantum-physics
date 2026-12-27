@@ -41,9 +41,26 @@ export default function Scene({ wave }: { wave: boolean }) {
     add(desk, new THREE.BoxGeometry(9, .06, 6), std({ map: mat }), 1.4, -1.15, 0);
     levitate(desk);
     [[4, -1.6, .7], [-4.6, 1.4, -.5]].forEach(([x, z, a]) => { const p = new THREE.Group(); p.position.set(x, -.95, z); p.rotation.y = a; desk.add(p); add(p, cyl(.13, 3, 8), cream).rotation.z = Math.PI / 2; add(p, new THREE.ConeGeometry(.13, .5, 8), gold, 1.75, 0, 0).rotation.z = -Math.PI / 2; });
-    // 1: the disc on its own
-    const disc = new THREE.Group(); stations[1].add(disc); spin.push(disc);
-    add(disc, cyl(1.8, .7), ceramic).rotation.x = Math.PI / 2; add(disc, new THREE.TorusGeometry(1.62, .16, 16, 80), ceramic, 0, 0, .38);
+    // 1: an amber atom: glowing nucleus, orbit rings and electrons
+    const time = { value: 0 };
+    const cloud = (color: number, power: number, strength: number) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { t: time, c: { value: new THREE.Color(color) } },
+      vertexShader: `uniform float t; varying vec3 n, v; varying float h;
+        void main(){ vec3 q = normalize(position) * 5.0; h = sin(q.x * 1.3 + t) * sin(q.y * 1.7 - t * .8) * sin(q.z * 1.5 + t * .6) + .5 * sin(q.x * 3.1 - t) * sin(q.y * 2.7) * sin(q.z * 3.3 + t);
+          vec4 p = modelViewMatrix * vec4(position * (1.0 + .16 * h), 1.0); v = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }`,
+      fragmentShader: `uniform vec3 c; varying vec3 n, v; varying float h;
+        void main(){ float f = pow(1.0 - abs(dot(normalize(n), normalize(v))), ${power.toFixed(1)}); gl_FragColor = vec4(c * (f + .18 + .25 * max(h, 0.0)) * ${strength.toFixed(2)}, 1.0); }` });
+    const atom = new THREE.Group(); stations[1].add(atom); spin.push(atom);
+    const orb = (p: THREE.Object3D, r: number, m: THREE.Material) => { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 24), m); p.add(o); return o; };
+    orb(atom, 1.05, cloud(0xc8763a, 1.6, .9)); orb(atom, .78, cloud(0x9a4a22, 1.0, .8)); orb(atom, .22, new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 3.2, 1.1) }));
+    const glowLight = new THREE.PointLight(0xffa050, 12, 8); atom.add(glowLight);
+    const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .85, .42) });
+    const electrons = [[0, 0, 0], [1.1, .5, .9], [-1.1, .4, -.9], [.3, 1.2, 1.9], [-.5, -1.1, 2.6]].map(([rx, ry, rz], i) => {
+      const orbit = new THREE.Group(); orbit.rotation.set(rx, ry, rz); atom.add(orbit);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .006, 8, 200), ringMat); ring.scale.set(2.9, 1.35, 2); orbit.add(ring);
+      const e = new THREE.Group(); orbit.add(e); orb(e, .2, cloud(0xffa860, 1.4, 1.3)); orb(e, .07, new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.2, .5) }));
+      return { e, speed: .5 + i * .11, phase: i * 1.3 };
+    });
     // 2: crystal lattice
     const lat = new THREE.Group(); stations[2].add(lat); spin.push(lat);
     const ball = new THREE.SphereGeometry(.22, 32, 16);
@@ -64,11 +81,31 @@ export default function Scene({ wave }: { wave: boolean }) {
     // 6: stream of electrons
     const N = 700, bits = new THREE.InstancedMesh(new THREE.SphereGeometry(.11, 12, 8), std({ color: 0x8a4f24, metalness: .6, roughness: .3 }), N); stations[6].add(bits);
     const seed = Array.from({ length: N }, () => [Math.random(), Math.random() - .5, Math.random() - .5, .4 + Math.random()]), o = new THREE.Object3D();
+    // wave mode: twisting ribbons made of many fine lines
+    const waves = new THREE.Group(); waves.position.y = -.6; stations[6].add(waves);
+    const LINES = 46, STEPS = 220;
+    for (let k = 0; k < 4; k++) {
+      const pts: number[] = [];
+      for (let j = 0; j < LINES; j++) for (let i = 0; i < STEPS; i++) pts.push(i / STEPS, j / (LINES - 1), k, (i + 1) / STEPS, j / (LINES - 1), k);
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      const lines = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: time },
+        vertexShader: `uniform float t; varying float glow, edge;
+          void main(){ float u = position.x, v = position.y - .5, k = position.z;
+            float spread = sin(u * 7.0 - t * .5 + k * 2.1);
+            float y = sin(u * 8.0 - t * .9 + k * 1.7 + v * 1.4) * (.75 + .45 * sin(u * 5.0 + k + t * .4)) + .25 * sin(u * 17.0 + t * .6 + v * 3.0 + k) + v * 1.7 * spread;
+            float z = sin(u * 6.0 + t * .5 + k * 2.0) * 1.1 + v * 1.8 * cos(u * 8.0 - t * .3 + k);
+            glow = 1.0 - abs(spread); edge = smoothstep(.0, .08, u) * (1.0 - smoothstep(.92, 1.0, u));
+            gl_Position = projectionMatrix * modelViewMatrix * vec4((u - .5) * 20.0, y, z, 1.0); }`,
+        fragmentShader: `varying float glow, edge;
+          void main(){ vec3 c = mix(vec3(.45, .17, .05), vec3(1.0, .6, .28), glow * glow); gl_FragColor = vec4(c * (.22 + .55 * glow) * edge, 1.0); }` }));
+      lines.frustumCulled = false; waves.add(lines);
+    }
     const floor = mirror(); if (heavy) scene.add(floor);
     const bg = new THREE.Color(BG[0]), target = new THREE.Color(); scene.background = bg;
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    if (heavy) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.updateGtaoMaterial({ radius: .6, thickness: 1, samples: 16 }); ao.blendIntensity = .9; composer.addPass(ao); }
+    let ao: GTAOPass | undefined;
+    if (heavy) { ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.updateGtaoMaterial({ radius: .6, thickness: 1, samples: 16 }); ao.blendIntensity = .9; composer.addPass(ao); }
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .55, .5, .9));
     const haze = new ShaderPass(Haze); composer.addPass(haze);
     composer.addPass(new OutputPass());
@@ -81,12 +118,15 @@ export default function Scene({ wave }: { wave: boolean }) {
       const t = calm ? 0 : ms / 1000, s = Math.min(6, scrollY / innerHeight), now = Math.round(s);
       if (now !== at) target.set(BG[at = now]);
       bg.lerp(target, .06); floor.visible = s > .6 && s < 5.4; haze.uniforms.time.value = t;
+      time.value = t; if (ao) ao.enabled = now !== 1 && now !== 6;
+      waves.visible = w.current; bits.visible = !w.current;
+      electrons.forEach(({ e, speed, phase }) => e.position.set(Math.cos(t * speed + phase) * 2.9, Math.sin(t * speed + phase) * 1.35, 0));
       stations.forEach((g, i) => { const d = i - s; g.visible = Math.abs(d) < .95; g.position.y = -d * 7; g.scale.setScalar(Math.max(.01, 1 - Math.abs(d) * .4)); });
-      spin.forEach((g, i) => g.rotation.set(.35 + my * .5, (i ? t * .25 : -.8 + Math.sin(t * .4) * .4) + mx, i ? 0 : -.3));
+      spin.forEach((g, i) => g.rotation.set((i ? .35 : .1) + my * .5, (i ? t * .25 : Math.sin(t * .3) * .35) + mx, 0));
       floaters.forEach((f, i) => { if (f !== las) f.position.y = .5 + Math.sin(t * 2 + i) * .12; });
       las.rotation.set(my * .3, -.35 + mx * .5, .12);
       desk.rotation.z = mx * .06;
-      for (let i = 0; i < N; i++) { const [a, b, c, k] = seed[i], u = (a + t * .02 * k) % 1; o.position.set((u - .5) * 16, (.5 - u) * 6 + b * 2.4 + (w.current ? Math.sin(u * 30 - t * 3) * .5 : 0) - 1, c * 3); o.scale.setScalar(k); o.updateMatrix(); bits.setMatrixAt(i, o.matrix); }
+      for (let i = 0; i < N; i++) { const [a, b, c, k] = seed[i], u = (a + t * .02 * k) % 1; o.position.set((u - .5) * 16, (.5 - u) * 6 + b * 2.4 + - 1, c * 3); o.scale.setScalar(k); o.updateMatrix(); bits.setMatrixAt(i, o.matrix); }
       bits.instanceMatrix.needsUpdate = true;
       composer.render();
     });
