@@ -19,18 +19,22 @@ export default function Page() {
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   }, []);
   const show = (n: string) => { setOpen(n); setTopic(0); };
-  const NOTE = ["Si has an indirect gap", "n p = ni²", "λ(nm) ≈ 1240 / Eg(eV)", "Tc of lead: 7.2 K"];
   return <>
     <Scene wave={wave} />
-    <div className="logo">QUANTUM</div>
-    <section className="stage"><p className="manifesto"><b>////// Field guide</b><br />Four ideas frozen in ice. Scroll to find them, click to explore.</p><p className="credit">// Project by Sahil Sakolkar {LINKEDIN && <a href={LINKEDIN}>LinkedIn</a>} {GITHUB && <a href={GITHUB}>GitHub</a>}</p></section>
-    {Object.keys(UNITS).map((n, i) => <section key={n} className="stage">
-      <div className="call tl">TOPIC_0{i + 1}<br />{n}</div>
-      <div className="call br">{NOTE[i]}<br /><button onClick={() => show(n)}>Click to explore</button></div>
-    </section>)}
-    <section className="stage"><div className="links">{["Calculators", "Ask the tutor", "Sources"].map(n => <button className="corner" key={n} onClick={() => show(n)}>{n}</button>)}</div></section>
-    <div className="mode">{["Particle", "Wave"].map((n, i) => <button key={n} className="corner" aria-pressed={wave === !!i} onClick={() => setWave(!!i)}>{n}</button>)}</div>
-    {open && <button className="close corner" onClick={() => setOpen("")}>Close</button>}
+    <header><a className="logo" href="#intro">QUANTUM</a><nav><a href="#intro">Intro</a><a href="#features">Features</a><a href="#contact">Contact</a></nav></header>
+    <section id="intro" className="stage"><p className="kicker">Made of waves. Measured as particles.</p><h1>QUANTUM</h1>
+      <p className="lead">Electrons, crystals, light and superconductors, explained with examples you can play with.</p>
+      <div className="card"><b>Project by<br />Sahil Sakolkar,<br />BTech AIML.</b><span>Scroll to continue ↓</span></div></section>
+    <section className="stage"><h2 className="left">ISN’T JUST<br />A THEORY.</h2><p className="right">Quantum ideas run the chips, lasers and magnets around you.</p></section>
+    {Object.keys(UNITS).map((n, i) => <section key={n} id={i ? undefined : "features"} className="stage">
+      <div className="left"><h3>{["Electrons inside solids", "Built to switch", "Matter meets light", "Zero resistance"][i]}</h3><p>{UNITS[n].topics.map(t => t[0]).slice(0, 3).join(", ")} and more.</p><button className="pill" onClick={() => show(n)}>Explore</button></div>
+      <h2 className="low">{n}</h2><div className="frame" /></section>)}
+    <section id="contact" className="stage end"><h2>Now you have seen it.<br />Go and try it yourself.</h2>
+      <div className="links">{["Calculators", "Ask the tutor", "Sources"].map(n => <button className="pill" key={n} onClick={() => show(n)}>{n}</button>)}
+        <button className="pill" onClick={() => navigator.clipboard.writeText(location.href)}>Copy URL</button></div>
+      <footer>Project by Sahil Sakolkar {LINKEDIN && <a href={LINKEDIN}>LinkedIn</a>} {GITHUB && <a href={GITHUB}>GitHub</a>}<br />3D visuals are illustrations.</footer></section>
+    <div className="mode">{["Particle", "Wave"].map((n, i) => <button key={n} className="pill" aria-pressed={wave === !!i} onClick={() => setWave(!!i)}>{n}</button>)}</div>
+    {open && <button className="close pill" onClick={() => setOpen("")}>Close</button>}
     {open && open !== "Ask the tutor" && <div className="sheet" role="dialog" aria-label={open}><div>
       <p className="dim">////// {open}</p>
       {UNITS[open] && (([t, d]) => <>

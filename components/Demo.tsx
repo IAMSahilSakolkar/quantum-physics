@@ -38,7 +38,7 @@ export default function Demo({ name }: { name: string }) {
     const c = ref.current!.getContext("2d")!; let id = 0, last = "";
     const loop = (ms: number) => {
       c.setTransform(4, 0, 0, 4, 0, 0); c.shadowBlur = 0;
-      const sky = c.createLinearGradient(0, 0, 0, 130); sky.addColorStop(0, "#222b40"); sky.addColorStop(1, "#0e121d"); c.fillStyle = sky; c.fillRect(0, 0, 240, 130);
+      const sky = c.createLinearGradient(0, 0, 0, 130); sky.addColorStop(0, "#2e211a"); sky.addColorStop(1, "#140e0b"); c.fillStyle = sky; c.fillRect(0, 0, 240, 130);
       DEMOS[name][1]({ v: val.current, t: ms / 1000, r: (x, y, col = Y, w = 3, h = 3) => { c.fillStyle = col; c.shadowColor = col; c.shadowBlur = w < 12 && h < 12 ? 10 : 0; c.beginPath();
         if (w < 9 && h < 9) c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); else c.roundRect(x, y, w, h, Math.min(3, w / 2, h / 2));
         c.fill(); }, say: s => { if (s !== last) setMsg(last = s); } });
